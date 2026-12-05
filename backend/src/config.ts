@@ -16,14 +16,21 @@ if (jwtSecret.length < 32) {
 }
 
 const nodeEnv = process.env.NODE_ENV ?? 'development'
+const isVercel = Boolean(process.env.VERCEL)
+const frontendOrigins = (process.env.FRONTEND_URL?.trim() || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
 
 export const config = {
   port: Number(process.env.PORT ?? 4000),
   nodeEnv,
   isProduction: nodeEnv === 'production',
+  isVercel,
   databaseUrl: required('DATABASE_URL'),
   jwtSecret,
-  frontendUrl: process.env.FRONTEND_URL?.trim() || 'http://localhost:5173',
+  frontendUrl: frontendOrigins[0] ?? 'http://localhost:5173',
+  frontendOrigins,
   organizationName: process.env.ORGANIZATION_NAME?.trim() || 'Internal Office',
   timezone: process.env.APP_TIMEZONE?.trim() || 'Asia/Kolkata',
   cookieName: 'officetrack_session',

@@ -23,8 +23,8 @@ import {
 export const authRouter = Router()
 
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
+  windowMs: 24 * 60 * 60 * 1000,
+  limit: 600,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
