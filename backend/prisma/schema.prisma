@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  IN_REVIEW
+  COMPLETED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedTasks Task[]        @relation("Assignee")
+  createdTasks  Task[]        @relation("CreatedBy")
+  comments      TaskComment[]
+  history       TaskHistory[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Task {
+  id           String     @id @default(uuid()) @db.Uuid
+  serialNumber Int        @unique
+  date         DateTime   @db.Date
+  issue        String
+  action       String
+  assigneeId   String     @db.Uuid
+  createdById  String     @db.Uuid
+  targetDate   DateTime   @db.Date
+  status       TaskStatus @default(PENDING)
+  remark       String?
+  completedAt  DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  assignee  User          @relation("Assignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  createdBy User          @relation("CreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  comments  TaskComment[]
+  history   TaskHistory[]
+
+  @@index([assigneeId])
+  @@index([status])
+  @@index([targetDate])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model TaskComment {
+  id        String   @id @default(uuid()) @db.Uuid
+  taskId    String   @db.Uuid
+  userId    String   @db.Uuid
+  comment   String
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
+  @@index([createdAt])
+}
+
+model TaskHistory {
+  id          String   @id @default(uuid()) @db.Uuid
+  taskId      String   @db.Uuid
+  changedById String   @db.Uuid
+  actionType  String
+  oldValue    String?
+  newValue    String?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  task      Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  changedBy User @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
+  @@index([createdAt])
+}
+
+/// Allocates unique task serial numbers inside a transaction.
+model SerialCounter {
+  id    String @id
+  value Int
+}

@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: officetrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: officetrack
+      POSTGRES_PASSWORD: officetrack
+      POSTGRES_DB: officetrack
+    ports:
+      - "5433:5432"
+    volumes:
+      - officetrack_pg:/var/lib/postgresql/data
+
+volumes:
+  officetrack_pg:
