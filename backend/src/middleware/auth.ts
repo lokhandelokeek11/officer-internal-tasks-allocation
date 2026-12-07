@@ -6,7 +6,12 @@ import { asyncHandler } from '../lib/async-handler'
 import type { AuthUser } from '../types/express'
 
 export const requireAuth = asyncHandler(async (req, _res, next) => {
-  const token = req.cookies?.[config.cookieName]
+  const authHeader = req.headers.authorization
+  const bearerToken =
+    typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : undefined
+  const token = req.cookies?.[config.cookieName] || bearerToken
   if (typeof token !== 'string' || token.length === 0) {
     throw new AppError(401, 'Authentication required')
   }

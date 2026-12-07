@@ -51,7 +51,7 @@ authRouter.post(
     res.json({
       success: true,
       message: 'Signed in',
-      data: { user: presentUser(user), alerts },
+      data: { user: presentUser(user), alerts, token },
     })
   }),
 )

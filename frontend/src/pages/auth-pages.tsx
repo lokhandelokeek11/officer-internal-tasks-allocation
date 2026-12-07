@@ -9,7 +9,7 @@ import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, Input, PasswordInput } from '@/components/ui/input'
-import { api, getErrorMessage } from '@/lib/api'
+import { api, getErrorMessage, setAuthToken } from '@/lib/api'
 import { useSession } from '@/lib/session'
 import { usePageTitle } from '@/lib/use-page-title'
 import type { Session } from '@/types'
@@ -47,6 +47,9 @@ export function LoginPage() {
         rememberMe: values.rememberMe,
       })
       const next = response.data.data as Session
+      if (next.token) {
+        setAuthToken(next.token, values.rememberMe)
+      }
       queryClient.setQueryData(['session'], next)
       navigate(next.user.role === 'ADMIN' ? '/admin/dashboard' : '/employee/dashboard', { replace: true })
     } catch (error) {

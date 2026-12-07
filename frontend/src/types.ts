@@ -26,6 +26,7 @@ export type Session = {
     inReview: number
     items: AlertItem[]
   }
+  token?: string
 }
 
 export type Person = {

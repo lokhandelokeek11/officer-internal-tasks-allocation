@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
-import { api, getErrorMessage } from '@/lib/api'
+import { api, clearAuthToken, getErrorMessage } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Session, Task } from '@/types'
@@ -59,6 +59,7 @@ export function AppShell({
   async function logout() {
     try {
       await api.post('/auth/logout')
+      clearAuthToken()
       navigate('/login', { replace: true })
       window.location.reload()
     } catch (error) {
